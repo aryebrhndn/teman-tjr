@@ -11,7 +11,7 @@ import { BekalScreen } from './features/checklist/BekalScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { PwaInstallPromptModal } from './components/pwa/PwaInstallPromptModal';
 
-const APP_BUILD_ID = '2026.11.24-build31';
+const APP_BUILD_ID = '2026.12.06-build32';
 
 export function App() {
   const [isReady, setIsReady] = useState(false);
@@ -46,8 +46,28 @@ export function App() {
       localStorage.setItem('tjr_last_build', APP_BUILD_ID);
     }
 
+    async function waitForIconFont() {
+      if (typeof document === 'undefined') return;
+      const fonts = document.fonts;
+      if (!fonts || typeof fonts.load !== 'function') {
+        document.documentElement.classList.add('tjr-icons-ready');
+        return;
+      }
+      try {
+        await Promise.race([
+          fonts.load('24px "Material Symbols Outlined"'),
+          new Promise((resolve) => setTimeout(resolve, 1800)),
+        ]);
+        if (fonts.check('24px "Material Symbols Outlined"')) {
+          document.documentElement.classList.add('tjr-icons-ready');
+        }
+      } catch {
+        // Ignore font check errors
+      }
+    }
+
     async function init() {
-      await initializeDatabaseSeed();
+      await Promise.all([initializeDatabaseSeed(), waitForIconFont()]);
       setIsReady(true);
     }
     init();
@@ -57,18 +77,13 @@ export function App() {
     };
   }, []);
 
-  // Loading state - Pure CSS circular spinner (tanpa ketergantungan font ikon)
+  // Loading state - Hanya spinner bulat sederhana tanpa blok merah / logo
   if (!isReady) {
     return (
-      <div className="min-h-screen bg-surface flex flex-col items-center justify-center p-4 gap-4">
-        <img
-          src="/LOGO TJR.png"
-          alt="Teman TJR Logo"
-          className="w-14 h-14 rounded-2xl object-cover border-2 border-white/80 shadow-sm bg-primary-container"
-        />
+      <div className="min-h-screen bg-surface flex items-center justify-center p-4">
         <div
           aria-label="Memuat"
-          className="w-6 h-6 rounded-full border-[2.5px] border-surface-container-highest border-t-primary-container animate-spin"
+          className="w-8 h-8 rounded-full border-[3px] border-surface-container-highest border-t-primary-container animate-spin"
         />
       </div>
     );

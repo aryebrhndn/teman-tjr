@@ -101,13 +101,18 @@
   }
 }
 
-/* Material Symbols icon sizing normalizer to prevent 24px unlayered bloat */
+/* Material Symbols icon sizing normalizer to prevent 24px unlayered bloat & raw ligature overflow */
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
   font-weight: normal;
   font-style: normal;
   font-size: inherit;
   line-height: 1;
+  width: 1em;
+  height: 1em;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;

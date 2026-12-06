@@ -2,8 +2,8 @@
 <html lang="id" class="h-full">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/LOGO TJR.png" />
-    <link rel="apple-touch-icon" href="/LOGO TJR.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#a90008" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -39,9 +39,45 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet" />
 
     <style>
+      /* Prevent raw Material Symbols ligature text ("homeroutecurrency...") before font finishes loading */
+      html:not(.tjr-icons-ready) .material-symbols-outlined {
+        color: transparent !important;
+        width: 1em;
+        height: 1em;
+        overflow: hidden;
+        white-space: nowrap;
+        user-select: none;
+      }
+
+      /* Instant minimal loading spinner before React mounts (no red logo box) */
+      @keyframes tjr-spin {
+        to { transform: rotate(360deg); }
+      }
+      .tjr-boot-loader {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #faf9f7;
+      }
+      html[data-theme="dark"] .tjr-boot-loader {
+        background-color: #111214;
+      }
+      .tjr-boot-spinner {
+        width: 30px;
+        height: 30px;
+        border-radius: 9999px;
+        border: 3px solid #e3e2e0;
+        border-top-color: #a90008;
+        animation: tjr-spin 0.75s linear infinite;
+      }
+      html[data-theme="dark"] .tjr-boot-spinner {
+        border-color: #2b2d32;
+        border-top-color: #cc6670;
+      }
       #nl-badge-frame,
       #nl-hud-frame,
       #netlify-drawer-root,
@@ -74,6 +110,20 @@
           document.documentElement.setAttribute('data-font-size', savedFont);
         }
       } catch (e) {}
+
+      // Mark Material Symbols font as ready as soon as loaded (prevents raw ligature text flash)
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load('24px "Material Symbols Outlined"').then(function () {
+          document.documentElement.classList.add('tjr-icons-ready');
+        }).catch(function () {});
+        document.fonts.ready.then(function () {
+          if (document.fonts.check('24px "Material Symbols Outlined"')) {
+            document.documentElement.classList.add('tjr-icons-ready');
+          }
+        });
+      } else {
+        document.documentElement.classList.add('tjr-icons-ready');
+      }
 
       // Netlify HUD & Drawer Blocker
       const killNetlifyHUD = () => {
@@ -110,7 +160,11 @@
     <div id="nl-badge-frame" style="display:none!important;visibility:hidden!important;position:absolute!important;left:-9999px!important;"></div>
     <div id="nl-hud-frame" style="display:none!important;visibility:hidden!important;position:absolute!important;left:-9999px!important;"></div>
 
-    <div id="root" class="min-h-screen flex flex-col"></div>
+    <div id="root" class="min-h-screen flex flex-col">
+      <div class="tjr-boot-loader" aria-label="Memuat">
+        <div class="tjr-boot-spinner"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
