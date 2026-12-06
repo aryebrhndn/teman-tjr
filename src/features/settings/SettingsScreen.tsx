@@ -292,7 +292,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
       }
 
       // 3. Mark update timestamp in localStorage
-      localStorage.setItem('tjr_last_build', '2026.12.06-build34');
+      localStorage.setItem('tjr_last_build', '2026.12.06-build35');
 
       setFeedback('Cache lama dibersihkan! Memuat versi terbaru...');
 

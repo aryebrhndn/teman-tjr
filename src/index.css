@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #a67200;
-  --color-primary-container: #f5c518;
-  --color-on-primary: #1c1400;
-  --color-on-primary-container: #1c1400;
-  --color-primary-fixed: #fff0b3;
-  --color-primary-fixed-dim: #ffd95c;
-  --color-on-primary-fixed: #2b1d00;
-  --color-on-primary-fixed-variant: #775a00;
-  --color-inverse-primary: #ffd95c;
+  --color-primary: #b45309;
+  --color-primary-container: #d97706;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #ffffff;
+  --color-primary-fixed: #fef3c7;
+  --color-primary-fixed-dim: #fde68a;
+  --color-on-primary-fixed: #451a03;
+  --color-on-primary-fixed-variant: #92400e;
+  --color-inverse-primary: #fbbf24;
 
-  --color-secondary: #775a00;
-  --color-secondary-container: #fec300;
+  --color-secondary: #b45309;
+  --color-secondary-container: #fef3c7;
   --color-on-secondary: #ffffff;
-  --color-on-secondary-container: #6d5200;
-  --color-secondary-fixed: #ffdf99;
-  --color-secondary-fixed-dim: #f7be00;
-  --color-on-secondary-fixed: #251a00;
-  --color-on-secondary-fixed-variant: #5a4300;
+  --color-on-secondary-container: #78350f;
+  --color-secondary-fixed: #fef3c7;
+  --color-secondary-fixed-dim: #fde68a;
+  --color-on-secondary-fixed: #451a03;
+  --color-on-secondary-fixed-variant: #92400e;
 
   --color-tertiary: #3b3b3b;
   --color-tertiary-container: #535252;
@@ -38,15 +38,15 @@
   --color-surface-container-high: #e9e8e6;
   --color-surface-container-highest: #e3e2e0;
   --color-surface-variant: #e3e2e0;
-  --color-surface-tint: #f5c518;
+  --color-surface-tint: #d97706;
 
   --color-on-surface: #1a1c1b;
-  --color-on-surface-variant: #5c5140;
+  --color-on-surface-variant: #5e574d;
   --color-inverse-surface: #2f3130;
   --color-inverse-on-surface: #f1f1ef;
 
-  --color-outline: #8f7e60;
-  --color-outline-variant: #e8d8a8;
+  --color-outline: #8d8478;
+  --color-outline-variant: #e5dfd5;
 
   --color-error: #ba1a1a;
   --color-error-container: #ffdad6;
@@ -61,14 +61,14 @@
 @layer base {
   :root {
     --tjr-font-scale: 1;
-    --color-header-bg: #f5c518;
-    --color-header-fg: #1c1400;
-    --color-header-muted: rgba(28, 20, 0, 0.78);
-    --color-header-border: rgba(28, 20, 0, 0.08);
+    --color-header-bg: #ffffff;
+    --color-header-fg: #1a1815;
+    --color-header-muted: #6b5e4c;
+    --color-header-border: #eceae5;
     --color-header-stripe-red: #a90008;
-    --color-header-stripe-yellow: #ff9d0b;
-    --color-header-dot: #a90008;
-    --color-header-btn-bg: rgba(28, 20, 0, 0.10);
+    --color-header-stripe-yellow: #f59e0b;
+    --color-header-dot: #d97706;
+    --color-header-btn-bg: #f4f2ee;
   }
 
   html, body {
@@ -148,14 +148,8 @@
 .material-symbols-outlined.text-xl       { font-size: 20px !important; }
 .material-symbols-outlined.text-2xl      { font-size: 24px !important; }
 
-/* High-contrast dark ink on yellow primary-container buttons & surfaces */
-.bg-primary-container.text-white,
-.bg-primary-container .text-white {
-  color: #1c1400 !important;
-}
-
 /* =====================================================================
-   DARK MODE (data-theme="dark") — Unified Dark Header/Footer + Warm Gold Brand Accents
+   DARK MODE (data-theme="dark") — Unified Dark Header/Footer + Soft Warm Amber Accents
    ===================================================================== */
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -166,27 +160,27 @@ html[data-theme="dark"] {
   --color-header-muted: #b8b2ae;
   --color-header-border: #2b2d33;
   --color-header-stripe-red: #a90008;
-  --color-header-stripe-yellow: #f5c518;
-  --color-header-dot: #f5c518;
+  --color-header-stripe-yellow: #f59e0b;
+  --color-header-dot: #f59e0b;
   --color-header-btn-bg: #2b2d33;
 
-  /* Consistent Warm Brand Yellow palette in Dark Mode */
-  --color-primary: #ffd447;
-  --color-primary-container: #f5c518;
-  --color-on-primary: #1c1400;
-  --color-on-primary-container: #1c1400;
-  --color-primary-fixed: #3b2e00;
-  --color-primary-fixed-dim: #5c4600;
-  --color-on-primary-fixed: #ffe97f;
-  --color-on-primary-fixed-variant: #ffd447;
+  /* Consistent Warm Amber palette in Dark Mode (calm & high-contrast on OLED) */
+  --color-primary: #fbbf24;
+  --color-primary-container: #d97706;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #ffffff;
+  --color-primary-fixed: #3b2808;
+  --color-primary-fixed-dim: #5c3d0a;
+  --color-on-primary-fixed: #fde68a;
+  --color-on-primary-fixed-variant: #fbbf24;
 
-  --color-secondary: #ffe066;
-  --color-secondary-container: #f5c518;
+  --color-secondary: #fbbf24;
+  --color-secondary-container: #452e06;
   --color-on-secondary: #1a1300;
-  --color-on-secondary-container: #1a1300;
-  --color-secondary-fixed: #5c4600;
-  --color-secondary-fixed-dim: #7a5d00;
-  --color-on-secondary-fixed: #ffe97f;
+  --color-on-secondary-container: #fde68a;
+  --color-secondary-fixed: #452e06;
+  --color-secondary-fixed-dim: #66440a;
+  --color-on-secondary-fixed: #fde68a;
 
   --color-surface: #121315;
   --color-surface-dim: #0c0d0f;

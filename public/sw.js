@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tour-jepang-v34';
+const CACHE_NAME = 'tour-jepang-v35';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

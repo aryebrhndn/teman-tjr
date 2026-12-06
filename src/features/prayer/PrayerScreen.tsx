@@ -512,9 +512,9 @@ export const PrayerScreen: React.FC = () => {
 
       {/* Card 1: Waktu Sholat Utama & Countdown Card */}
       <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-xs flex flex-col gap-3 border border-surface-container/80">
-        <div className="relative overflow-hidden bg-primary-container rounded-xl p-3.5 text-[#1c1400] shadow-xs">
+        <div className="relative overflow-hidden bg-primary-container rounded-xl p-3.5 text-white shadow-xs">
           {/* Decorative Islamic Geometry Accent */}
-          <div className="absolute -right-4 -bottom-4 opacity-10 pointer-events-none text-[#1c1400]">
+          <div className="absolute -right-4 -bottom-4 opacity-12 pointer-events-none text-white">
             <svg fill="currentColor" height="90" viewBox="0 0 100 100" width="90">
               <polygon points="50,0 63,35 100,50 63,65 50,100 37,65 0,50 37,35"></polygon>
               <circle cx="50" cy="50" fill="none" r="22" stroke="currentColor" strokeWidth="4"></circle>
@@ -523,7 +523,7 @@ export const PrayerScreen: React.FC = () => {
 
           <div className="flex justify-between items-start relative z-10">
             <div>
-              <span className="px-2 py-0.5 rounded-full bg-black/10 text-[#1c1400] text-[9.5px] font-bold tracking-wide uppercase">
+              <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[9.5px] font-bold tracking-wide uppercase">
                 WAKTU BERIKUTNYA
               </span>
               <h2 className="text-xl mt-1 font-extrabold tracking-tight">
@@ -531,16 +531,16 @@ export const PrayerScreen: React.FC = () => {
               </h2>
             </div>
             <div className="text-right">
-              <span className="text-[10.5px] opacity-80 font-semibold block">Adzan JST</span>
+              <span className="text-[10.5px] opacity-90 font-semibold block">Adzan JST</span>
               <span className="text-xl font-black tracking-tight">
                 {prayers?.nextPrayer.time || '15:20'}
               </span>
             </div>
           </div>
 
-          <div className="mt-2.5 pt-2 bg-black/10 rounded-lg px-3 py-1.5 flex items-center justify-between relative z-10">
+          <div className="mt-2.5 pt-2 bg-black/15 rounded-lg px-3 py-1.5 flex items-center justify-between relative z-10">
             <span className="text-[12px] font-semibold">Sisa waktu</span>
-            <div className="text-[13px] font-extrabold tracking-wider font-mono text-[#1c1400] tabular-nums">
+            <div className="text-[13px] font-extrabold tracking-wider font-mono text-[#fef3c7] tabular-nums">
               {formatTimer(tickerSeconds)}
             </div>
           </div>
