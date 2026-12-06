@@ -11,7 +11,7 @@ import { BekalScreen } from './features/checklist/BekalScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { PwaInstallPromptModal } from './components/pwa/PwaInstallPromptModal';
 
-const APP_BUILD_ID = '2026.12.06-build33';
+const APP_BUILD_ID = '2026.12.06-build34';
 
 export function App() {
   const [isReady, setIsReady] = useState(false);
