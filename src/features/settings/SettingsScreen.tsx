@@ -292,7 +292,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
       }
 
       // 3. Mark update timestamp in localStorage
-      localStorage.setItem('tjr_last_build', '2026.12.06-build32');
+      localStorage.setItem('tjr_last_build', '2026.12.06-build33');
 
       setFeedback('Cache lama dibersihkan! Memuat versi terbaru...');
 
@@ -360,7 +360,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
         if (json.app !== 'teman-jalan-ryan-companion' || !json.data) {
           setInfoAlert({
             title: 'File Tidak Valid',
-            message: 'Pastikan file cadangan yang dipilih adalah file resmi Teman TJR (.json).',
+            message: 'Pastikan file cadangan yang dipilih adalah file resmi Tour Jepang (.json).',
           });
           return;
         }
@@ -455,14 +455,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
       {/* App Info Card - Ringkas Tanpa Versi/Badge Berlebih */}
       <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-2xs border border-surface-container flex items-center gap-3">
         <img
-          src="/LOGO TJR.png"
-          alt="Teman TJR Logo"
-          className="w-10 h-10 rounded-xl object-cover border border-white/80 shadow-2xs bg-primary-container shrink-0"
+          src="/logo-tour-jepang.png"
+          alt="Logo Tour Jepang"
+          className="w-10 h-10 rounded-xl object-cover border border-black/10 shadow-2xs bg-[#ff9d0b] shrink-0"
         />
         <div className="flex-1 min-w-0">
-          <h2 className="text-[15px] font-extrabold text-on-surface leading-snug">Teman TJR</h2>
+          <h2 className="text-[15px] font-extrabold text-on-surface leading-snug">Tour Jepang</h2>
           <p className="text-[11.5px] text-on-surface-variant font-medium mt-0.5 truncate">
-            Teman Jalan Dalam Genggaman
+            Teman ke Jepang Dalam Genggaman
           </p>
         </div>
       </div>
@@ -716,7 +716,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
             </div>
             <h3 className="text-[15.5px] font-black text-on-surface">Aplikasi Berhasil Dipasang! 🎉</h3>
             <p className="text-[11px] text-on-surface-variant mt-1.5 leading-relaxed">
-              <strong>Teman TJR</strong> kini telah tersimpan di <strong>Layar Utama HP</strong> Anda. Anda dapat membuka jadwal perjalanan, rincian biaya, dan checklist koper langsung dari ikon aplikasi di HP kapan saja, bahkan saat offline tanpa internet!
+              <strong>Tour Jepang</strong> kini telah tersimpan di <strong>Layar Utama HP</strong> Anda. Anda dapat membuka jadwal perjalanan, rincian biaya, dan checklist koper langsung dari ikon aplikasi di HP kapan saja, bahkan saat offline tanpa internet!
             </p>
             <div className="w-full mt-3.5 p-2.5 rounded-xl bg-surface-container-low border border-surface-container text-left space-y-1.5 text-[10.5px] text-on-surface-variant">
               <div className="flex items-center gap-2">

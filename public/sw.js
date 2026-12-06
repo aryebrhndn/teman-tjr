@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tjr-companion-v32';
+const CACHE_NAME = 'tour-jepang-v33';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -41,9 +41,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Always fetch latest from network when online (Network First)
+  // Force fresh network fetch for HTML navigations & manifest so installed PWAs always auto-update
+  const isFreshCritical =
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('.webmanifest') ||
+    url.pathname === '/' ||
+    url.pathname === '/index.html';
+
   event.respondWith(
-    fetch(event.request)
+    fetch(isFreshCritical ? new Request(event.request, { cache: 'no-cache' }) : event.request)
       .then((networkResponse) => {
         if (
           networkResponse &&

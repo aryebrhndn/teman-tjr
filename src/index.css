@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #7d0004;
-  --color-primary-container: #a90008;
-  --color-on-primary: #ffffff;
-  --color-on-primary-container: #ffb3a9;
-  --color-primary-fixed: #ffdad5;
-  --color-primary-fixed-dim: #ffb4aa;
-  --color-on-primary-fixed: #410001;
-  --color-on-primary-fixed-variant: #930006;
-  --color-inverse-primary: #ffb4aa;
+  --color-primary: #a67200;
+  --color-primary-container: #f5c518;
+  --color-on-primary: #1c1400;
+  --color-on-primary-container: #1c1400;
+  --color-primary-fixed: #fff0b3;
+  --color-primary-fixed-dim: #ffd95c;
+  --color-on-primary-fixed: #2b1d00;
+  --color-on-primary-fixed-variant: #775a00;
+  --color-inverse-primary: #ffd95c;
 
   --color-secondary: #775a00;
   --color-secondary-container: #fec300;
@@ -38,15 +38,15 @@
   --color-surface-container-high: #e9e8e6;
   --color-surface-container-highest: #e3e2e0;
   --color-surface-variant: #e3e2e0;
-  --color-surface-tint: #bb1614;
+  --color-surface-tint: #f5c518;
 
   --color-on-surface: #1a1c1b;
-  --color-on-surface-variant: #5c403c;
+  --color-on-surface-variant: #5c5140;
   --color-inverse-surface: #2f3130;
   --color-inverse-on-surface: #f1f1ef;
 
-  --color-outline: #906f6b;
-  --color-outline-variant: #e5bdb8;
+  --color-outline: #8f7e60;
+  --color-outline-variant: #e8d8a8;
 
   --color-error: #ba1a1a;
   --color-error-container: #ffdad6;
@@ -61,12 +61,14 @@
 @layer base {
   :root {
     --tjr-font-scale: 1;
-    --color-header-bg: #a90008;
-    --color-header-fg: #ffffff;
-    --color-header-muted: rgba(255, 255, 255, 0.9);
-    --color-header-border: transparent;
-    --color-header-stripe-red: #e53935;
-    --color-header-btn-bg: rgba(255, 255, 255, 0.14);
+    --color-header-bg: #f5c518;
+    --color-header-fg: #1c1400;
+    --color-header-muted: rgba(28, 20, 0, 0.78);
+    --color-header-border: rgba(28, 20, 0, 0.08);
+    --color-header-stripe-red: #a90008;
+    --color-header-stripe-yellow: #ff9d0b;
+    --color-header-dot: #a90008;
+    --color-header-btn-bg: rgba(28, 20, 0, 0.10);
   }
 
   html, body {
@@ -146,8 +148,14 @@
 .material-symbols-outlined.text-xl       { font-size: 20px !important; }
 .material-symbols-outlined.text-2xl      { font-size: 24px !important; }
 
+/* High-contrast dark ink on yellow primary-container buttons & surfaces */
+.bg-primary-container.text-white,
+.bg-primary-container .text-white {
+  color: #1c1400 !important;
+}
+
 /* =====================================================================
-   DARK MODE (data-theme="dark") — Unified Dark Header/Footer + Soft Rose-Pink Accents
+   DARK MODE (data-theme="dark") — Unified Dark Header/Footer + Warm Gold Brand Accents
    ===================================================================== */
 html[data-theme="dark"] {
   color-scheme: dark;
@@ -157,18 +165,20 @@ html[data-theme="dark"] {
   --color-header-fg: #f2f2f0;
   --color-header-muted: #b8b2ae;
   --color-header-border: #2b2d33;
-  --color-header-stripe-red: #e07a85;
+  --color-header-stripe-red: #a90008;
+  --color-header-stripe-yellow: #f5c518;
+  --color-header-dot: #f5c518;
   --color-header-btn-bg: #2b2d33;
 
-  /* Consistent Soft Rose-Pink (Merah Jambu) palette for all red accents */
-  --color-primary: #f08a94;
-  --color-primary-container: #cc6670;
-  --color-on-primary: #ffffff;
-  --color-on-primary-container: #ffe2e5;
-  --color-primary-fixed: #3b2024;
-  --color-primary-fixed-dim: #5c3036;
-  --color-on-primary-fixed: #ffd6da;
-  --color-on-primary-fixed-variant: #f08a94;
+  /* Consistent Warm Brand Yellow palette in Dark Mode */
+  --color-primary: #ffd447;
+  --color-primary-container: #f5c518;
+  --color-on-primary: #1c1400;
+  --color-on-primary-container: #1c1400;
+  --color-primary-fixed: #3b2e00;
+  --color-primary-fixed-dim: #5c4600;
+  --color-on-primary-fixed: #ffe97f;
+  --color-on-primary-fixed-variant: #ffd447;
 
   --color-secondary: #ffe066;
   --color-secondary-container: #f5c518;

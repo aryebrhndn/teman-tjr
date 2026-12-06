@@ -11,7 +11,7 @@ import { BekalScreen } from './features/checklist/BekalScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { PwaInstallPromptModal } from './components/pwa/PwaInstallPromptModal';
 
-const APP_BUILD_ID = '2026.12.06-build32';
+const APP_BUILD_ID = '2026.12.06-build33';
 
 export function App() {
   const [isReady, setIsReady] = useState(false);
@@ -27,6 +27,33 @@ export function App() {
     };
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
 
+    // Auto-update installed PWA seamlessly when a new Service Worker activates
+    const handleControllerChange = () => {
+      if (sessionStorage.getItem('tjr_auto_reloaded_build') === APP_BUILD_ID) return;
+      sessionStorage.setItem('tjr_auto_reloaded_build', APP_BUILD_ID);
+      window.location.reload();
+    };
+
+    const checkSwUpdate = () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((r) => r.update().catch(() => {}));
+        });
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        checkSwUpdate();
+      }
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      checkSwUpdate();
+    }
+
     // Auto-purge stale cache if new build version
     const lastBuild = localStorage.getItem('tjr_last_build');
     if (lastBuild && lastBuild !== APP_BUILD_ID) {
@@ -34,11 +61,7 @@ export function App() {
       if ('caches' in window) {
         caches.keys().then((keys) => {
           Promise.all(keys.map((k) => caches.delete(k))).then(() => {
-            if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.getRegistrations().then((regs) => {
-                regs.forEach((r) => r.update());
-              });
-            }
+            checkSwUpdate();
           });
         });
       }
@@ -74,6 +97,10 @@ export function App() {
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+      }
     };
   }, []);
 
