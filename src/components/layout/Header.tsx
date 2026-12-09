@@ -35,13 +35,13 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onOpenSettings }) =>
         {/* Brand & Slogan */}
         <div className="flex items-center gap-3 min-w-0">
           <img
-            src="/logo-tour-jepang.png"
-            alt="Logo Tour Jepang"
+            src="/logo-jepang-mandiri.png"
+            alt="Logo Jepang Mandiri"
             className="w-9 h-9 rounded-full object-cover border border-black/15 shadow-2xs bg-[#ff9d0b] shrink-0"
           />
           <div className="flex flex-col justify-center leading-none min-w-0">
             <span className="font-extrabold text-[15.5px] tracking-tight leading-tight">
-              Tour Jepang
+              Jepang Mandiri
             </span>
             <span
               style={{ color: 'var(--color-header-muted)' }}
@@ -51,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onOpenSettings }) =>
                 style={{ backgroundColor: 'var(--color-header-dot, #a90008)' }}
                 className="w-1.5 h-1.5 rounded-full inline-block shrink-0"
               ></span>
-              Teman ke Jepang Dalam Genggaman
+              Panduan Pertama Mandiri ke Jepang
             </span>
           </div>
         </div>

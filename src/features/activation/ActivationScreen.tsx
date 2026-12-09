@@ -87,8 +87,8 @@ export const ActivationScreen: React.FC<ActivationScreenProps> = ({ onActivated 
             <div className="absolute -inset-1.5 bg-primary-fixed-dim/40 rounded-3xl blur-md"></div>
             <div className="relative w-20 h-20 rounded-2xl bg-surface-container-lowest shadow-md flex items-center justify-center p-1.5">
               <img
-                src="/logo-tour-jepang.png"
-                alt="Tour Jepang Logo"
+                src="/logo-jepang-mandiri.png"
+                alt="Jepang Mandiri Logo"
                 className="w-full h-full rounded-xl object-cover border-2 border-white shadow-sm bg-[#a90008]"
               />
             </div>
@@ -106,10 +106,10 @@ export const ActivationScreen: React.FC<ActivationScreenProps> = ({ onActivated 
             </div>
             <h1 className="text-2xl font-bold text-on-surface tracking-tight">
               Selamat Datang di <br />
-              <span className="text-primary">TOUR JEPANG</span>
+              <span className="text-primary">JEPANG MANDIRI</span>
             </h1>
             <p className="text-xs text-on-surface-variant max-w-xs mx-auto leading-relaxed">
-              Teman ke Jepang Dalam Genggaman — Sahabat setia menjelajahi Jepang secara mandiri, tenang, dan terarah.
+              Panduan Pertama Mandiri ke Jepang — Sahabat setia menjelajahi Jepang secara mandiri, tenang, dan terarah.
             </p>
           </div>
         </header>

@@ -104,7 +104,7 @@ export const PwaInstallPromptModal: React.FC = () => {
             Aplikasi Berhasil Dipasang
           </h3>
           <p className="text-[12px] text-on-surface-variant mt-1.5 leading-relaxed">
-            <strong>Tour Jepang</strong> kini tersedia langsung di layar utama HP Anda dan siap diakses bahkan saat offline.
+            <strong>Jepang Mandiri</strong> kini tersedia langsung di layar utama HP Anda dan siap diakses bahkan saat offline.
           </p>
           <button
             type="button"
@@ -133,13 +133,13 @@ export const PwaInstallPromptModal: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
       >
         <img
-          src="/logo-tour-jepang.png"
-          alt="Logo Tour Jepang"
+          src="/logo-jepang-mandiri.png"
+          alt="Logo Jepang Mandiri"
           className="w-12 h-12 rounded-2xl object-cover border border-black/10 shadow-xs bg-[#ff9d0b] mb-3"
         />
 
         <h3 id="pwa-install-title" className="text-[15px] font-bold text-on-surface leading-snug">
-          Pasang Aplikasi Tour Jepang
+          Pasang Aplikasi Jepang Mandiri
         </h3>
 
         <p className="mt-1.5 text-[12px] text-on-surface-variant leading-relaxed">

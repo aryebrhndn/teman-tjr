@@ -292,7 +292,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
       }
 
       // 3. Mark update timestamp in localStorage
-      localStorage.setItem('tjr_last_build', '2026.12.06-build35');
+      localStorage.setItem('tjr_last_build', '2026.12.10-build37');
 
       setFeedback('Cache lama dibersihkan! Memuat versi terbaru...');
 
@@ -336,7 +336,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tjr_backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `jepang_mandiri_backup_${new Date().toISOString().split('T')[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
 
@@ -360,7 +360,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
         if (json.app !== 'teman-jalan-ryan-companion' || !json.data) {
           setInfoAlert({
             title: 'File Tidak Valid',
-            message: 'Pastikan file cadangan yang dipilih adalah file resmi Tour Jepang (.json).',
+            message: 'Pastikan file cadangan yang dipilih adalah file resmi Jepang Mandiri (.json).',
           });
           return;
         }
@@ -455,14 +455,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
       {/* App Info Card - Ringkas Tanpa Versi/Badge Berlebih */}
       <div className="bg-surface-container-lowest rounded-2xl p-4 shadow-2xs border border-surface-container flex items-center gap-3">
         <img
-          src="/logo-tour-jepang.png"
-          alt="Logo Tour Jepang"
+          src="/logo-jepang-mandiri.png"
+          alt="Logo Jepang Mandiri"
           className="w-10 h-10 rounded-xl object-cover border border-black/10 shadow-2xs bg-[#ff9d0b] shrink-0"
         />
         <div className="flex-1 min-w-0">
-          <h2 className="text-[15px] font-extrabold text-on-surface leading-snug">Tour Jepang</h2>
+          <h2 className="text-[15px] font-extrabold text-on-surface leading-snug">Jepang Mandiri</h2>
           <p className="text-[11.5px] text-on-surface-variant font-medium mt-0.5 truncate">
-            Teman ke Jepang Dalam Genggaman
+            Panduan Pertama Mandiri ke Jepang
           </p>
         </div>
       </div>
@@ -716,7 +716,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
             </div>
             <h3 className="text-[15.5px] font-black text-on-surface">Aplikasi Berhasil Dipasang! 🎉</h3>
             <p className="text-[11px] text-on-surface-variant mt-1.5 leading-relaxed">
-              <strong>Tour Jepang</strong> kini telah tersimpan di <strong>Layar Utama HP</strong> Anda. Anda dapat membuka jadwal perjalanan, rincian biaya, dan checklist koper langsung dari ikon aplikasi di HP kapan saja, bahkan saat offline tanpa internet!
+              <strong>Jepang Mandiri</strong> kini telah tersimpan di <strong>Layar Utama HP</strong> Anda. Anda dapat membuka jadwal perjalanan, rincian biaya, dan checklist koper langsung dari ikon aplikasi di HP kapan saja, bahkan saat offline tanpa internet!
             </p>
             <div className="w-full mt-3.5 p-2.5 rounded-xl bg-surface-container-low border border-surface-container text-left space-y-1.5 text-[10.5px] text-on-surface-variant">
               <div className="flex items-center gap-2">

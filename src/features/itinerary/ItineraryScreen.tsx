@@ -3,6 +3,7 @@ import { db, type Trip, type ItineraryDay, type ItineraryItem } from '../../data
 import { MAIN_TRIP_ID } from '../../database/seed';
 import { addDaysToIso, detectJapanSeason, formatIndonesianDate } from '../../utils/tripDates';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
+import { ITINERARY_TEMPLATE_7H6M } from '../../data/itineraryTemplate7H6M';
 
 type DayWithItems = ItineraryDay & { items: ItineraryItem[] };
 
@@ -32,9 +33,11 @@ export const ItineraryScreen: React.FC = () => {
   const [itemNotes, setItemNotes] = useState('');
   const [itemHalal, setItemHalal] = useState(false);
 
-  // Confirm delete popups
+  // Confirm popups & template feedback
   const [pendingDeleteDay, setPendingDeleteDay] = useState<DayWithItems | null>(null);
   const [pendingDeleteItem, setPendingDeleteItem] = useState<ItineraryItem | null>(null);
+  const [showTemplateConfirm, setShowTemplateConfirm] = useState(false);
+  const [templateNotice, setTemplateNotice] = useState<string | null>(null);
 
   async function syncTripDateBounds(activeTrip: Trip | null, orderedDays: ItineraryDay[]) {
     if (!activeTrip) return;
@@ -301,6 +304,66 @@ export const ItineraryScreen: React.FC = () => {
     loadData();
   };
 
+  // --- OPTIONAL 7H6M EXAMPLE TEMPLATE LOADER ---
+  const handleConfirmLoadTemplate7H6M = async () => {
+    setShowTemplateConfirm(false);
+
+    const freshTrips = await db.trips.toArray();
+    const activeTrip = freshTrips[0] || trip;
+    const tripId = activeTrip?.id || MAIN_TRIP_ID;
+    const depDate = activeTrip?.departure_date || '';
+    const batchTs = Date.now();
+
+    const newDays: ItineraryDay[] = [];
+    const newItems: ItineraryItem[] = [];
+
+    ITINERARY_TEMPLATE_7H6M.forEach((tplDay, dayIdx) => {
+      const dayId = `day-tpl-${batchTs}-${tplDay.day_number}`;
+      const computedDate = depDate ? addDaysToIso(depDate, dayIdx) : '';
+
+      newDays.push({
+        id: dayId,
+        trip_id: tripId,
+        day_number: tplDay.day_number,
+        date: computedDate,
+        title: tplDay.title,
+        city: tplDay.city,
+        notes: tplDay.notes || '',
+        status: 'Dalam Rencana',
+      });
+
+      tplDay.items.forEach((tplItem, itemIdx) => {
+        newItems.push({
+          id: `item-tpl-${batchTs}-${tplDay.day_number}-${itemIdx + 1}`,
+          day_id: dayId,
+          start_time: tplItem.start_time,
+          title: tplItem.title,
+          location: tplItem.location || '',
+          notes: tplItem.notes || '',
+          estimated_cost: 0,
+          currency: 'JPY',
+          completed: false,
+          sort_order: itemIdx + 1,
+          is_halal_spot: tplItem.is_halal_spot || false,
+        });
+      });
+    });
+
+    await db.transaction('rw', [db.itinerary_days, db.itinerary_items], async () => {
+      await db.itinerary_items.clear();
+      await db.itinerary_days.clear();
+      await db.itinerary_days.bulkPut(newDays);
+      await db.itinerary_items.bulkPut(newItems);
+    });
+
+    await syncTripDateBounds(activeTrip || null, newDays);
+    setEditingDayId(null);
+    await loadData();
+
+    setTemplateNotice('Template 7H6M (Osaka–Kyoto) berhasil dimuat.');
+    setTimeout(() => setTemplateNotice(null), 3500);
+  };
+
   // Totals
   const totalItems = days.reduce((acc, d) => acc + d.items.length, 0);
   const totalCostJpy = days.reduce(
@@ -375,6 +438,33 @@ export const ItineraryScreen: React.FC = () => {
               (~Rp {formatRupiah(totalCostIdr)})
             </span>
           )}
+        </div>
+      </div>
+
+      {templateNotice && (
+        <div className="px-3.5 py-2.5 rounded-xl bg-primary-fixed text-on-primary-fixed text-[12px] font-bold text-center border border-primary/20 animate-in fade-in duration-150">
+          {templateNotice}
+        </div>
+      )}
+
+      {/* Optional Sample Template Card (Mulai dari contoh 7H6M) */}
+      <div className="bg-surface-container-low/80 rounded-2xl p-4 sm:p-4.5 border border-surface-container flex flex-col gap-2.5">
+        <div className="space-y-1">
+          <h2 className="text-[14.5px] font-bold text-on-surface leading-snug">
+            Mulai dari contoh
+          </h2>
+          <p className="text-[12px] text-on-surface-variant leading-relaxed">
+            Muat template 7 hari 6 malam rute Osaka–Kyoto sebagai panduan awal, lalu ubah sesuai rencana Anda. Template akan menimpa rencana yang ada.
+          </p>
+        </div>
+        <div>
+          <button
+            type="button"
+            onClick={() => setShowTemplateConfirm(true)}
+            className="h-9 px-4 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface text-[12px] font-bold border border-outline-variant/80 shadow-2xs active:scale-98 transition-all cursor-pointer"
+          >
+            Muat template 7H6M
+          </button>
         </div>
       </div>
 
@@ -760,6 +850,16 @@ export const ItineraryScreen: React.FC = () => {
         confirmLabel="Hapus"
         onConfirm={confirmDeleteActivity}
         onCancel={() => setPendingDeleteItem(null)}
+      />
+
+      <ConfirmModal
+        open={showTemplateConfirm}
+        title="Muat Template 7H6M?"
+        message="Rencana perjalanan yang ada akan diganti dengan template 7 hari 6 malam rute Osaka–Kyoto. Lanjutkan?"
+        confirmLabel="Muat Template"
+        icon="event_note"
+        onConfirm={handleConfirmLoadTemplate7H6M}
+        onCancel={() => setShowTemplateConfirm(false)}
       />
     </div>
   );
