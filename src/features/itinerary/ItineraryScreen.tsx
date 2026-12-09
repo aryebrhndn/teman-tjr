@@ -710,11 +710,25 @@ export const ItineraryScreen: React.FC = () => {
                         )}
                       </div>
 
-                      {item.estimated_cost ? (
-                        <span className="text-[11.5px] font-bold text-on-surface-variant shrink-0 tabular-nums mt-0.5">
-                          ¥{formatJpy(item.estimated_cost)}
-                        </span>
-                      ) : null}
+                      <div className="flex items-start gap-1.5 shrink-0 mt-0.5">
+                        {item.estimated_cost ? (
+                          <span className="text-[11.5px] font-bold text-on-surface-variant tabular-nums pt-0.5">
+                            ¥{formatJpy(item.estimated_cost)}
+                          </span>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteActivity(item.id);
+                          }}
+                          title={`Hapus ${item.title}`}
+                          aria-label={`Hapus ${item.title}`}
+                          className="w-6 h-6 rounded-lg flex items-center justify-center text-outline/75 hover:text-error hover:bg-error-container/40 transition-colors cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[15px]">close</span>
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
