@@ -5,7 +5,7 @@ import {
   DEFAULT_PACKING_ITEMS,
   DEFAULT_PACKING_SUBLISTS,
 } from '../data/bekalDefaults';
-import { createDefaultBudgetRecord, createDefaultSampleExpenses } from '../data/budgetDefaults';
+import { DEFAULT_BUDGET_NAME } from '../data/budgetDefaults';
 
 export const MAIN_TRIP_ID = 'trip-main';
 
@@ -13,16 +13,14 @@ export async function initializeDatabaseSeed() {
   const migrated = await db.local_meta.get('hitori_v2_migrated');
   const tripCount = await db.trips.count();
 
-  // One-time migration from legacy 7-day 2025 Open/Private Trip template to clean Hitori-style single-day start
+  // One-time migration from legacy 7-day 2025 Open/Private Trip template to clean empty single-day start
   if (!migrated) {
-    // 1. Clean legacy trips & itinerary days/items if they exist from old template
     if (tripCount > 0) {
       await db.trips.clear();
       await db.itinerary_days.clear();
       await db.itinerary_items.clear();
     }
 
-    // Create 1 clean customizable trip (departure_date empty until user sets it in Bekal)
     await db.trips.put({
       id: MAIN_TRIP_ID,
       name: 'Perjalanan Jepang Saya',
@@ -34,14 +32,14 @@ export async function initializeDatabaseSeed() {
       updated_at: new Date().toISOString(),
     });
 
-    // Start with ONLY 1 customizable day (user can edit nama, kota/kemana, tanggal, & tambah hari selanjutnya)
+    // Start with ONLY 1 clean empty day (0 pre-filled title/city/items)
     await db.itinerary_days.put({
       id: 'day-1',
       trip_id: MAIN_TRIP_ID,
       date: '',
       day_number: 1,
-      title: 'Hari Pertama di Jepang',
-      city: 'Tokyo',
+      title: '',
+      city: '',
       notes: '',
       status: 'Dalam Rencana',
     });
@@ -60,14 +58,14 @@ export async function initializeDatabaseSeed() {
       });
     }
 
-    // 3. Ensure budget exists
+    // 3. Start Budget empty at Rp 0 (optional "Muat Contoh" remains available in Biaya)
     const budgetCount = await db.budgets.count();
     if (budgetCount === 0) {
       await db.budgets.put({
         id: 'budget-main',
         trip_id: MAIN_TRIP_ID,
-        name: 'Anggaran Liburan Jepang',
-        amount: 25000000,
+        name: DEFAULT_BUDGET_NAME,
+        amount: 0,
         currency: 'IDR',
         created_at: new Date().toISOString(),
       });
@@ -115,6 +113,7 @@ export async function initializeDatabaseSeed() {
 
     await db.local_meta.put({ key: 'hitori_v2_migrated', value: true });
     await db.local_meta.put({ key: 'hitori_v3_packing_sublists', value: true });
+    await db.local_meta.put({ key: 'empty_default_v1', value: true });
     return;
   }
 
@@ -173,25 +172,50 @@ export async function initializeDatabaseSeed() {
     });
   }
 
-  // One-time seed of default sample expenses so Biaya has initial example data (unless user reset to zero)
-  const seededBudgetSample = await db.local_meta.get('budget_sample_v1_seeded');
-  if (!seededBudgetSample) {
-    const existingExpCount = await db.expenses.count();
+  // One-time cleanup: start both Itinerary & Biaya completely empty by default (unless user added custom entries)
+  const emptyDefaultMigrated = await db.local_meta.get('empty_default_v1');
+  if (!emptyDefaultMigrated) {
+    // Clean untouched default Day 1 if it still has old pre-filled title/city and zero agenda items
+    const allDays = await db.itinerary_days.orderBy('day_number').toArray();
+    const itemCount = await db.itinerary_items.count();
+    if (
+      allDays.length === 1 &&
+      itemCount === 0 &&
+      allDays[0].title === 'Hari Pertama di Jepang' &&
+      allDays[0].city === 'Tokyo'
+    ) {
+      await db.itinerary_days.update(allDays[0].id, { title: '', city: '', notes: '' });
+    }
+
+    // Clean auto-seeded sample or legacy demo expenses if user has not entered custom transactions
+    const existingExpenses = await db.expenses.toArray();
+    const isOnlyDemoExpenses = existingExpenses.every(
+      (exp) => exp.id.startsWith('exp-sample-') || /^exp-[1-4]$/.test(exp.id)
+    );
+    if (isOnlyDemoExpenses && existingExpenses.length > 0) {
+      await db.expenses.clear();
+    }
+
     const existingBudgets = await db.budgets.toArray();
-    const rateSetting = await db.app_settings.get('exchange_rate');
-    const activeRate = typeof rateSetting?.value === 'number' ? rateSetting.value : 114.14;
-
-    let activeBudget = existingBudgets[0];
-    if (!activeBudget) {
-      activeBudget = createDefaultBudgetRecord(MAIN_TRIP_ID);
-      await db.budgets.put(activeBudget);
+    if (existingBudgets.length === 0) {
+      await db.budgets.put({
+        id: 'budget-main',
+        trip_id: MAIN_TRIP_ID,
+        name: DEFAULT_BUDGET_NAME,
+        amount: 0,
+        currency: 'IDR',
+        created_at: new Date().toISOString(),
+      });
+    } else if (
+      isOnlyDemoExpenses &&
+      (existingBudgets[0].amount === 25000000 || existingBudgets[0].amount === 35000000)
+    ) {
+      await db.budgets.update(existingBudgets[0].id, {
+        amount: 0,
+        name: DEFAULT_BUDGET_NAME,
+      });
     }
 
-    if (existingExpCount === 0) {
-      const sampleExpenses = createDefaultSampleExpenses(activeBudget.id, activeRate);
-      await db.expenses.bulkPut(sampleExpenses);
-    }
-
-    await db.local_meta.put({ key: 'budget_sample_v1_seeded', value: true });
+    await db.local_meta.put({ key: 'empty_default_v1', value: true });
   }
 }

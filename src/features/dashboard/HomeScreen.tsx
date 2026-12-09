@@ -78,7 +78,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigateTab, onOpenAdd
     return () => clearInterval(interval);
   }, []);
 
-  const totalBudget = budget?.amount ?? 25000000;
+  const totalBudget = budget?.amount ?? 0;
   const totalExpenseIdr = expenses.reduce((acc, curr) => acc + curr.converted_idr, 0);
   const remainingBudget = Math.max(0, totalBudget - totalExpenseIdr);
   const remainingJpy = rate > 0 ? Math.round(remainingBudget / rate) : 0;
@@ -182,7 +182,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigateTab, onOpenAdd
           </div>
           {todayDay && (
             <span className="px-2 py-0.5 rounded-md bg-surface-container text-on-surface-variant text-[10.5px] font-bold whitespace-nowrap shrink-0">
-              Hari {todayDay.day_number} · {todayDay.city || 'Tokyo'}
+              {todayDay.city ? `Hari ${todayDay.day_number} · ${todayDay.city}` : `Hari ${todayDay.day_number}`}
             </span>
           )}
         </div>

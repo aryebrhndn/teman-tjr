@@ -172,7 +172,8 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
 
   // --- BUDGET CEILING HANDLERS ---
   const handleOpenEditBudget = () => {
-    setBudgetAmountInput(formatWithDots(budget?.amount ?? DEFAULT_BUDGET_AMOUNT));
+    const currentAmount = budget?.amount ?? 0;
+    setBudgetAmountInput(currentAmount > 0 ? formatWithDots(currentAmount) : '');
     setBudgetNameInput(budget?.name || DEFAULT_BUDGET_NAME);
     setShowEditBudgetModal(true);
   };
@@ -335,7 +336,7 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
   };
 
   // Calculations
-  const totalBudget = budget?.amount ?? DEFAULT_BUDGET_AMOUNT;
+  const totalBudget = budget?.amount ?? 0;
   const totalExpenseIdr = expenses.reduce((acc, curr) => acc + curr.converted_idr, 0);
   const remainingBudget = Math.max(0, totalBudget - totalExpenseIdr);
   const remainingJpy = rate > 0 ? Math.round(remainingBudget / rate) : 0;

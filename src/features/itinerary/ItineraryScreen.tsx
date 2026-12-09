@@ -87,15 +87,15 @@ export const ItineraryScreen: React.FC = () => {
     setTripNameInput(activeTrip.name);
 
     let allDays = await db.itinerary_days.orderBy('day_number').toArray();
-    // Always ensure at least 1 customizable day exists (never 7 hardcoded days)
+    // Always ensure at least 1 customizable empty day exists
     if (allDays.length === 0) {
       const firstDay: ItineraryDay = {
         id: 'day-1',
         trip_id: activeTrip.id,
         date: activeTrip.departure_date || '',
         day_number: 1,
-        title: 'Hari Pertama di Jepang',
-        city: 'Tokyo',
+        title: '',
+        city: '',
         notes: '',
         status: 'Dalam Rencana',
       };
@@ -137,7 +137,7 @@ export const ItineraryScreen: React.FC = () => {
 
   const handleSaveEditDay = async (e: React.FormEvent, day: ItineraryDay) => {
     e.preventDefault();
-    const updatedTitle = dayTitleInput.trim() || `Hari ${day.day_number}`;
+    const updatedTitle = dayTitleInput.trim();
     const updatedCity = dayCityInput.trim();
 
     await db.itinerary_days.update(day.id, {
@@ -180,8 +180,8 @@ export const ItineraryScreen: React.FC = () => {
       trip_id: trip?.id || MAIN_TRIP_ID,
       day_number: nextNum,
       date: suggestedDate,
-      title: `Hari ${nextNum}`,
-      city: prevDay?.city || 'Tokyo',
+      title: '',
+      city: prevDay?.city || '',
       notes: '',
       status: 'Dalam Rencana',
     };
@@ -379,7 +379,7 @@ export const ItineraryScreen: React.FC = () => {
       trip_id: tripId,
       day_number: 1,
       date: '',
-      title: 'Hari Pertama di Jepang',
+      title: '',
       city: '',
       notes: '',
       status: 'Dalam Rencana',
@@ -531,7 +531,6 @@ export const ItineraryScreen: React.FC = () => {
                     </label>
                     <input
                       type="text"
-                      required
                       value={dayTitleInput}
                       onChange={(e) => setDayTitleInput(e.target.value)}
                       placeholder="Contoh: Tiba di Tokyo & Jalan-jalan Shinjuku"
