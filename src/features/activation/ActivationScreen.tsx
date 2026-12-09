@@ -109,7 +109,7 @@ export const ActivationScreen: React.FC<ActivationScreenProps> = ({ onActivated 
               <span className="text-primary">JEPANG MANDIRI</span>
             </h1>
             <p className="text-xs text-on-surface-variant max-w-xs mx-auto leading-relaxed">
-              Panduan Pertama Mandiri ke Jepang — Sahabat setia menjelajahi Jepang secara mandiri, tenang, dan terarah.
+              Catatan Rencana &amp; Info ke Jepang — Alat bantu praktis mencatat itinerary, anggaran, hingga jadwal sholat &amp; masjid saat traveling mandiri.
             </p>
           </div>
         </header>

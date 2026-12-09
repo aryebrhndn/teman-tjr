@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jepang-mandiri-v37';
+const CACHE_NAME = 'jepang-mandiri-v38';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

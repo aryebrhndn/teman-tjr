@@ -292,7 +292,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
       }
 
       // 3. Mark update timestamp in localStorage
-      localStorage.setItem('tjr_last_build', '2026.12.10-build37');
+      localStorage.setItem('tjr_last_build', '2026.12.10-build38');
 
       setFeedback('Cache lama dibersihkan! Memuat versi terbaru...');
 
@@ -462,7 +462,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
         <div className="flex-1 min-w-0">
           <h2 className="text-[15px] font-extrabold text-on-surface leading-snug">Jepang Mandiri</h2>
           <p className="text-[11.5px] text-on-surface-variant font-medium mt-0.5 truncate">
-            Panduan Pertama Mandiri ke Jepang
+            Catatan Rencana &amp; Info ke Jepang
           </p>
         </div>
       </div>

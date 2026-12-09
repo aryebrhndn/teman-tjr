@@ -51,7 +51,7 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onOpenSettings }) =>
                 style={{ backgroundColor: 'var(--color-header-dot, #a90008)' }}
                 className="w-1.5 h-1.5 rounded-full inline-block shrink-0"
               ></span>
-              Panduan Pertama Mandiri ke Jepang
+              Catatan Rencana &amp; Info ke Jepang
             </span>
           </div>
         </div>

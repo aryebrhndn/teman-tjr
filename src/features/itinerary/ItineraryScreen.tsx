@@ -37,6 +37,7 @@ export const ItineraryScreen: React.FC = () => {
   const [pendingDeleteDay, setPendingDeleteDay] = useState<DayWithItems | null>(null);
   const [pendingDeleteItem, setPendingDeleteItem] = useState<ItineraryItem | null>(null);
   const [showTemplateConfirm, setShowTemplateConfirm] = useState(false);
+  const [showResetItineraryConfirm, setShowResetItineraryConfirm] = useState(false);
   const [templateNotice, setTemplateNotice] = useState<string | null>(null);
 
   async function syncTripDateBounds(activeTrip: Trip | null, orderedDays: ItineraryDay[]) {
@@ -364,6 +365,49 @@ export const ItineraryScreen: React.FC = () => {
     setTimeout(() => setTemplateNotice(null), 3500);
   };
 
+  // --- RESET ITINERARY TO CLEAN DEFAULT SINGLE EMPTY DAY ---
+  const handleConfirmResetItinerary = async () => {
+    setShowResetItineraryConfirm(false);
+
+    const freshTrips = await db.trips.toArray();
+    const activeTrip = freshTrips[0] || trip;
+    const tripId = activeTrip?.id || MAIN_TRIP_ID;
+
+    const blankDay: ItineraryDay = {
+      id: `day-${Date.now()}`,
+      trip_id: tripId,
+      day_number: 1,
+      date: '',
+      title: 'Hari Pertama di Jepang',
+      city: '',
+      notes: '',
+      status: 'Dalam Rencana',
+    };
+
+    await db.transaction('rw', [db.itinerary_days, db.itinerary_items], async () => {
+      await db.itinerary_items.clear();
+      await db.itinerary_days.clear();
+      await db.itinerary_days.put(blankDay);
+    });
+
+    if (activeTrip) {
+      await db.trips.update(activeTrip.id, {
+        name: 'Perjalanan Jepang Saya',
+        destination: 'Jepang',
+        return_date: '',
+        updated_at: new Date().toISOString(),
+      });
+    }
+
+    setEditingDayId(null);
+    setActivityModalDayId(null);
+    setEditingItem(null);
+    await loadData();
+
+    setTemplateNotice('Itinerary berhasil direset ke tampilan kosong awal.');
+    setTimeout(() => setTemplateNotice(null), 3500);
+  };
+
   // Totals
   const totalItems = days.reduce((acc, d) => acc + d.items.length, 0);
   const totalCostJpy = days.reduce(
@@ -447,23 +491,31 @@ export const ItineraryScreen: React.FC = () => {
         </div>
       )}
 
-      {/* Optional Sample Template Card (Mulai dari contoh 7H6M) */}
-      <div className="bg-surface-container-low/80 rounded-2xl p-4 sm:p-4.5 border border-surface-container flex flex-col gap-2.5">
+      {/* Optional Sample Template & Reset Card */}
+      <div className="bg-surface-container-low/80 rounded-2xl p-4 sm:p-4.5 border border-surface-container flex flex-col gap-3">
         <div className="space-y-1">
           <h2 className="text-[14.5px] font-bold text-on-surface leading-snug">
             Mulai dari contoh
           </h2>
           <p className="text-[12px] text-on-surface-variant leading-relaxed">
-            Muat template 7 hari 6 malam rute Osaka–Kyoto sebagai panduan awal, lalu ubah sesuai rencana Anda. Template akan menimpa rencana yang ada.
+            Muat template 7 hari 6 malam rute Osaka–Kyoto sebagai inspirasi awal, atau reset kembali ke form agenda kosong.
           </p>
         </div>
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowTemplateConfirm(true)}
-            className="h-9 px-4 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface text-[12px] font-bold border border-outline-variant/80 shadow-2xs active:scale-98 transition-all cursor-pointer"
+            className="h-9 px-3.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface text-[12px] font-bold border border-outline-variant/80 shadow-2xs active:scale-98 transition-all cursor-pointer"
           >
             Muat template 7H6M
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowResetItineraryConfirm(true)}
+            className="h-9 px-3.5 rounded-xl bg-error-container/45 hover:bg-error-container/75 text-error text-[12px] font-bold border border-error/25 inline-flex items-center gap-1.5 active:scale-98 transition-all cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[15px]">restart_alt</span>
+            <span>Reset Itinerary</span>
           </button>
         </div>
       </div>
@@ -860,6 +912,16 @@ export const ItineraryScreen: React.FC = () => {
         icon="event_note"
         onConfirm={handleConfirmLoadTemplate7H6M}
         onCancel={() => setShowTemplateConfirm(false)}
+      />
+
+      <ConfirmModal
+        open={showResetItineraryConfirm}
+        title="Reset Itinerary ke Kosong?"
+        message="Seluruh hari dan agenda di itinerary akan dihapus dan dikembalikan ke form kosong awal (1 hari)."
+        confirmLabel="Ya, Reset"
+        icon="restart_alt"
+        onConfirm={handleConfirmResetItinerary}
+        onCancel={() => setShowResetItineraryConfirm(false)}
       />
     </div>
   );
