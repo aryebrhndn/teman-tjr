@@ -225,6 +225,7 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
     await db.local_meta.put({ key: 'budget_sample_v1_seeded', value: true });
     setSelectedExpCat('Semua');
     await loadData();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setBudgetNotice('Anggaran & pengeluaran direset ke nol.');
     setTimeout(() => setBudgetNotice(null), 3500);
   };
@@ -248,6 +249,7 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
     await db.local_meta.put({ key: 'budget_sample_v1_seeded', value: true });
     setSelectedExpCat('Semua');
     await loadData();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     setBudgetNotice('Data contoh anggaran & pengeluaran berhasil dimuat.');
     setTimeout(() => setBudgetNotice(null), 3500);
   };

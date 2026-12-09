@@ -360,6 +360,7 @@ export const ItineraryScreen: React.FC = () => {
     await syncTripDateBounds(activeTrip || null, newDays);
     setEditingDayId(null);
     await loadData();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     setTemplateNotice('Template 7H6M (Osaka–Kyoto) berhasil dimuat.');
     setTimeout(() => setTemplateNotice(null), 3500);
@@ -403,6 +404,7 @@ export const ItineraryScreen: React.FC = () => {
     setActivityModalDayId(null);
     setEditingItem(null);
     await loadData();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     setTemplateNotice('Itinerary berhasil direset ke tampilan kosong awal.');
     setTimeout(() => setTemplateNotice(null), 3500);
@@ -490,35 +492,6 @@ export const ItineraryScreen: React.FC = () => {
           {templateNotice}
         </div>
       )}
-
-      {/* Optional Sample Template & Reset Card */}
-      <div className="bg-surface-container-low/80 rounded-2xl p-4 sm:p-4.5 border border-surface-container flex flex-col gap-3">
-        <div className="space-y-1">
-          <h2 className="text-[14.5px] font-bold text-on-surface leading-snug">
-            Mulai dari contoh
-          </h2>
-          <p className="text-[12px] text-on-surface-variant leading-relaxed">
-            Muat template 7 hari 6 malam rute Osaka–Kyoto sebagai inspirasi awal, atau reset kembali ke form agenda kosong.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowTemplateConfirm(true)}
-            className="h-9 px-3.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface text-[12px] font-bold border border-outline-variant/80 shadow-2xs active:scale-98 transition-all cursor-pointer"
-          >
-            Muat template 7H6M
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowResetItineraryConfirm(true)}
-            className="h-9 px-3.5 rounded-xl bg-error-container/45 hover:bg-error-container/75 text-error text-[12px] font-bold border border-error/25 inline-flex items-center gap-1.5 active:scale-98 transition-all cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[15px]">restart_alt</span>
-            <span>Reset Itinerary</span>
-          </button>
-        </div>
-      </div>
 
       {/* Day Cards List */}
       <div className="space-y-3.5">
@@ -768,6 +741,35 @@ export const ItineraryScreen: React.FC = () => {
         <span className="material-symbols-outlined text-[18px]">add</span>
         <span>Tambah Hari {days.length + 1}</span>
       </button>
+
+      {/* Bottom Optional Sample Template & Reset Card (Konsisten di bawah seperti halaman Biaya) */}
+      <div className="bg-surface-container-low/80 rounded-2xl p-4 sm:p-4.5 border border-surface-container flex flex-col gap-3">
+        <div className="space-y-1">
+          <h3 className="text-[14px] font-bold text-on-surface leading-snug">
+            Mulai dari contoh
+          </h3>
+          <p className="text-[12px] text-on-surface-variant leading-relaxed">
+            Muat template 7 hari 6 malam rute Osaka–Kyoto sebagai inspirasi awal, atau reset kembali ke form agenda kosong.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowTemplateConfirm(true)}
+            className="h-9 px-3.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface text-[12px] font-bold border border-outline-variant/80 shadow-2xs active:scale-98 transition-all cursor-pointer"
+          >
+            Muat template 7H6M
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowResetItineraryConfirm(true)}
+            className="h-9 px-3.5 rounded-xl bg-error-container/45 hover:bg-error-container/75 text-error text-[12px] font-bold border border-error/25 inline-flex items-center gap-1.5 active:scale-98 transition-all cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[15px]">restart_alt</span>
+            <span>Reset Itinerary</span>
+          </button>
+        </div>
+      </div>
 
       {/* Clean Modal: Tambah / Edit Agenda */}
       {activityModalDayId && (
