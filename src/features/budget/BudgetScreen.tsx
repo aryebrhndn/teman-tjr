@@ -1,6 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { db, type Expense, type Budget } from '../../database/dexie';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
+import { MAIN_TRIP_ID } from '../../database/seed';
+import {
+  DEFAULT_BUDGET_AMOUNT,
+  DEFAULT_BUDGET_NAME,
+  createDefaultBudgetRecord,
+  createDefaultSampleExpenses,
+} from '../../data/budgetDefaults';
 
 interface BudgetScreenProps {
   initialOpenAddExpense?: boolean;
@@ -42,6 +49,11 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
   // Edit expense modal state
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [pendingDeleteExpenseId, setPendingDeleteExpenseId] = useState<string | null>(null);
+
+  // Sample & Reset state
+  const [showResetBudgetConfirm, setShowResetBudgetConfirm] = useState(false);
+  const [showLoadSampleConfirm, setShowLoadSampleConfirm] = useState(false);
+  const [budgetNotice, setBudgetNotice] = useState<string | null>(null);
 
   // Edit budget ceiling modal state
   const [showEditBudgetModal, setShowEditBudgetModal] = useState(false);
@@ -160,26 +172,26 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
 
   // --- BUDGET CEILING HANDLERS ---
   const handleOpenEditBudget = () => {
-    setBudgetAmountInput(formatWithDots(budget?.amount || 35000000));
-    setBudgetNameInput(budget?.name || 'Trip Musim Semi Tokyo-Kyoto');
+    setBudgetAmountInput(formatWithDots(budget?.amount ?? DEFAULT_BUDGET_AMOUNT));
+    setBudgetNameInput(budget?.name || DEFAULT_BUDGET_NAME);
     setShowEditBudgetModal(true);
   };
 
   const handleSaveBudgetSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanAmount = parseDigits(budgetAmountInput);
-    if (cleanAmount <= 0) return;
+    if (cleanAmount < 0) return;
 
     if (budget) {
       await db.budgets.update(budget.id, {
         amount: cleanAmount,
-        name: budgetNameInput.trim() || 'Trip Musim Semi Tokyo-Kyoto',
+        name: budgetNameInput.trim() || DEFAULT_BUDGET_NAME,
       });
     } else {
       await db.budgets.add({
-        id: 'budget-1',
-        trip_id: 'trip-1',
-        name: budgetNameInput.trim() || 'Trip Musim Semi Tokyo-Kyoto',
+        id: 'budget-main',
+        trip_id: MAIN_TRIP_ID,
+        name: budgetNameInput.trim() || DEFAULT_BUDGET_NAME,
         amount: cleanAmount,
         currency: 'IDR',
         created_at: new Date().toISOString(),
@@ -188,6 +200,56 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
 
     setShowEditBudgetModal(false);
     loadData();
+  };
+
+  const handleConfirmResetBudget = async () => {
+    setShowResetBudgetConfirm(false);
+    await db.transaction('rw', [db.expenses, db.budgets], async () => {
+      await db.expenses.clear();
+      if (budget) {
+        await db.budgets.update(budget.id, {
+          amount: 0,
+          name: DEFAULT_BUDGET_NAME,
+        });
+      } else {
+        await db.budgets.put({
+          id: 'budget-main',
+          trip_id: MAIN_TRIP_ID,
+          name: DEFAULT_BUDGET_NAME,
+          amount: 0,
+          currency: 'IDR',
+          created_at: new Date().toISOString(),
+        });
+      }
+    });
+    await db.local_meta.put({ key: 'budget_sample_v1_seeded', value: true });
+    setSelectedExpCat('Semua');
+    await loadData();
+    setBudgetNotice('Anggaran & pengeluaran direset ke nol.');
+    setTimeout(() => setBudgetNotice(null), 3500);
+  };
+
+  const handleConfirmLoadSampleBudget = async () => {
+    setShowLoadSampleConfirm(false);
+    const activeBudgetId = budget?.id || 'budget-main';
+    await db.transaction('rw', [db.expenses, db.budgets], async () => {
+      await db.expenses.clear();
+      if (budget) {
+        await db.budgets.update(budget.id, {
+          amount: DEFAULT_BUDGET_AMOUNT,
+          name: DEFAULT_BUDGET_NAME,
+        });
+      } else {
+        await db.budgets.put(createDefaultBudgetRecord(MAIN_TRIP_ID));
+      }
+      const samples = createDefaultSampleExpenses(activeBudgetId, rate);
+      await db.expenses.bulkPut(samples);
+    });
+    await db.local_meta.put({ key: 'budget_sample_v1_seeded', value: true });
+    setSelectedExpCat('Semua');
+    await loadData();
+    setBudgetNotice('Data contoh anggaran & pengeluaran berhasil dimuat.');
+    setTimeout(() => setBudgetNotice(null), 3500);
   };
 
   // --- EXPENSE ADD / EDIT / DELETE HANDLERS ---
@@ -271,11 +333,11 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
   };
 
   // Calculations
-  const totalBudget = budget?.amount || 35000000;
+  const totalBudget = budget?.amount ?? DEFAULT_BUDGET_AMOUNT;
   const totalExpenseIdr = expenses.reduce((acc, curr) => acc + curr.converted_idr, 0);
   const remainingBudget = Math.max(0, totalBudget - totalExpenseIdr);
-  const remainingJpy = Math.round(remainingBudget / rate);
-  const usagePercent = Math.min(100, Math.round((totalExpenseIdr / totalBudget) * 100));
+  const remainingJpy = rate > 0 ? Math.round(remainingBudget / rate) : 0;
+  const usagePercent = totalBudget > 0 ? Math.min(100, Math.round((totalExpenseIdr / totalBudget) * 100)) : 0;
 
   // Category breakdown
   const categoryTotals: Record<string, number> = {};
@@ -583,6 +645,41 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
                 ))}
               </div>
             )}
+          </div>
+
+          {budgetNotice && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-primary-fixed text-on-primary-fixed text-[12px] font-bold text-center border border-primary/20 animate-in fade-in duration-150">
+              {budgetNotice}
+            </div>
+          )}
+
+          {/* Card 3: Contoh Default & Reset Anggaran */}
+          <div className="bg-surface-container-low/80 rounded-2xl p-4 sm:p-4.5 border border-surface-container flex flex-col gap-3">
+            <div className="space-y-1">
+              <h3 className="text-[14px] font-bold text-on-surface leading-snug">
+                Contoh &amp; Reset Anggaran
+              </h3>
+              <p className="text-[12px] text-on-surface-variant leading-relaxed">
+                Muat ulang contoh anggaran &amp; pengeluaran awal sebagai acuan, atau reset ke nol untuk mulai mencatat dari awal.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowLoadSampleConfirm(true)}
+                className="h-9 px-3.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface text-[12px] font-bold border border-outline-variant/80 shadow-2xs active:scale-98 transition-all cursor-pointer"
+              >
+                Muat Contoh
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowResetBudgetConfirm(true)}
+                className="h-9 px-3.5 rounded-xl bg-error-container/45 hover:bg-error-container/75 text-error text-[12px] font-bold border border-error/25 inline-flex items-center gap-1.5 active:scale-98 transition-all cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[15px]">restart_alt</span>
+                <span>Reset ke Nol</span>
+              </button>
+            </div>
           </div>
         </>
       )}
@@ -959,6 +1056,26 @@ export const BudgetScreen: React.FC<BudgetScreenProps> = ({
         confirmLabel="Hapus"
         onConfirm={confirmDeleteExpense}
         onCancel={() => setPendingDeleteExpenseId(null)}
+      />
+
+      <ConfirmModal
+        open={showResetBudgetConfirm}
+        title="Reset Anggaran ke Nol?"
+        message="Seluruh catatan pengeluaran akan dihapus dan plafon anggaran dikosongkan ke Rp 0 agar Anda bisa mulai dari nol."
+        confirmLabel="Ya, Reset ke Nol"
+        icon="restart_alt"
+        onConfirm={handleConfirmResetBudget}
+        onCancel={() => setShowResetBudgetConfirm(false)}
+      />
+
+      <ConfirmModal
+        open={showLoadSampleConfirm}
+        title="Muat Contoh Anggaran?"
+        message="Data anggaran & pengeluaran saat ini akan diganti dengan contoh anggaran (Rp 25.000.000) dan daftar pengeluaran awal."
+        confirmLabel="Muat Contoh"
+        icon="receipt_long"
+        onConfirm={handleConfirmLoadSampleBudget}
+        onCancel={() => setShowLoadSampleConfirm(false)}
       />
     </div>
   );

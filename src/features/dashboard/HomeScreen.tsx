@@ -78,11 +78,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigateTab, onOpenAdd
     return () => clearInterval(interval);
   }, []);
 
-  const totalBudget = budget?.amount || 25000000;
+  const totalBudget = budget?.amount ?? 25000000;
   const totalExpenseIdr = expenses.reduce((acc, curr) => acc + curr.converted_idr, 0);
   const remainingBudget = Math.max(0, totalBudget - totalExpenseIdr);
-  const remainingJpy = Math.round(remainingBudget / rate);
-  const usagePercent = Math.min(100, Math.round((totalExpenseIdr / totalBudget) * 100));
+  const remainingJpy = rate > 0 ? Math.round(remainingBudget / rate) : 0;
+  const usagePercent = totalBudget > 0 ? Math.min(100, Math.round((totalExpenseIdr / totalBudget) * 100)) : 0;
 
   const completedChecklist = checklist.filter((c) => c.completed).length;
   const totalChecklist = checklist.length;

@@ -5,6 +5,7 @@ import {
   DEFAULT_PACKING_ITEMS,
   DEFAULT_PACKING_SUBLISTS,
 } from '../data/bekalDefaults';
+import { createDefaultBudgetRecord, createDefaultSampleExpenses } from '../data/budgetDefaults';
 
 export const MAIN_TRIP_ID = 'trip-main';
 
@@ -170,5 +171,27 @@ export async function initializeDatabaseSeed() {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     });
+  }
+
+  // One-time seed of default sample expenses so Biaya has initial example data (unless user reset to zero)
+  const seededBudgetSample = await db.local_meta.get('budget_sample_v1_seeded');
+  if (!seededBudgetSample) {
+    const existingExpCount = await db.expenses.count();
+    const existingBudgets = await db.budgets.toArray();
+    const rateSetting = await db.app_settings.get('exchange_rate');
+    const activeRate = typeof rateSetting?.value === 'number' ? rateSetting.value : 114.14;
+
+    let activeBudget = existingBudgets[0];
+    if (!activeBudget) {
+      activeBudget = createDefaultBudgetRecord(MAIN_TRIP_ID);
+      await db.budgets.put(activeBudget);
+    }
+
+    if (existingExpCount === 0) {
+      const sampleExpenses = createDefaultSampleExpenses(activeBudget.id, activeRate);
+      await db.expenses.bulkPut(sampleExpenses);
+    }
+
+    await db.local_meta.put({ key: 'budget_sample_v1_seeded', value: true });
   }
 }

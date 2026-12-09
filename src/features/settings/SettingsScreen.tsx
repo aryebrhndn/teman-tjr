@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { db } from '../../database/dexie';
 import { deactivateDevice } from '../../services/activation.service';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
+import { PwaInstallGuideSteps } from '../../components/pwa/PwaInstallGuideSteps';
 import {
   applyFontSize,
   applyTheme,
@@ -106,15 +107,29 @@ const EMERGENCY_PHRASES: EmergencyPhrase[] = [
 interface SettingsScreenProps {
   onDeactivated: () => void;
   onBack: () => void;
+  initialOpenPwaGuide?: boolean;
+  onConsumeInitialPwaGuide?: () => void;
 }
 
-export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, onBack }) => {
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({
+  onDeactivated,
+  onBack,
+  initialOpenPwaGuide,
+  onConsumeInitialPwaGuide,
+}) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   const [showSuccessModal, setShowSuccessModal] = useState<boolean>(false);
-  const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
+  const [showGuideModal, setShowGuideModal] = useState<boolean>(!!initialOpenPwaGuide);
+
+  useEffect(() => {
+    if (initialOpenPwaGuide) {
+      setShowGuideModal(true);
+      onConsumeInitialPwaGuide?.();
+    }
+  }, [initialOpenPwaGuide, onConsumeInitialPwaGuide]);
   const [showResetConfirm, setShowResetConfirm] = useState<boolean>(false);
   const [pendingRestoreJson, setPendingRestoreJson] = useState<any | null>(null);
   const [infoAlert, setInfoAlert] = useState<{ title: string; message: string } | null>(null);
@@ -240,7 +255,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
 
     // Listen for the official browser app installed event
     const handleAppInstalled = () => {
-      localStorage.setItem('tjr_pwa_installed', 'true');
+      localStorage.setItem('jm_pwa_installed', 'true');
       setIsInstalled(true);
       setShowSuccessModal(true);
       (window as any).deferredPwaPrompt = null;
@@ -259,7 +274,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
         prompt.prompt();
         const choiceResult = await prompt.userChoice;
         if (choiceResult && choiceResult.outcome === 'accepted') {
-          localStorage.setItem('tjr_pwa_installed', 'true');
+          localStorage.setItem('jm_pwa_installed', 'true');
           setIsInstalled(true);
           setShowSuccessModal(true);
           (window as any).deferredPwaPrompt = null;
@@ -292,7 +307,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
       }
 
       // 3. Mark update timestamp in localStorage
-      localStorage.setItem('tjr_last_build', '2026.12.10-build39');
+      localStorage.setItem('tjr_last_build', '2026.12.10-build40');
 
       setFeedback('Cache lama dibersihkan! Memuat versi terbaru...');
 
@@ -536,29 +551,40 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
         </div>
       </div>
 
-      {/* 1. PWA Installation Section (Status PWA di dalam section ini) */}
-      <div className="bg-surface-container-lowest rounded-xl p-3.5 shadow-2xs border border-surface-container flex items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <h3 className="text-[13px] font-bold text-on-surface">Pemasangan Aplikasi (PWA)</h3>
-            {isInstalled && (
-              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[9.5px] font-bold">
-                <span className="material-symbols-outlined text-[12px]">check_circle</span>
-                Terpasang
-              </span>
-            )}
+      {/* 1. PWA Installation Section (Aksi Langsung & Panduan Cara Pasang) */}
+      <div className="bg-surface-container-lowest rounded-xl p-3.5 shadow-2xs border border-surface-container space-y-2.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <h3 className="text-[13px] font-bold text-on-surface">Pemasangan Aplikasi (PWA)</h3>
+              {isInstalled && (
+                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[9.5px] font-bold">
+                  <span className="material-symbols-outlined text-[12px]">check_circle</span>
+                  Terpasang
+                </span>
+              )}
+            </div>
+            <span className="text-[10.5px] font-semibold text-on-surface-variant block mt-0.5">
+              {isInstalled ? 'Aplikasi sudah terpasang di layar HP' : 'Unduh langsung atau lihat panduan pasang'}
+            </span>
           </div>
-          <span className="text-[10.5px] font-semibold text-on-surface-variant block mt-0.5">
-            {isInstalled ? 'Aplikasi sudah terpasang di layar HP' : 'Unduh ke layar utama HP'}
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowGuideModal(true)}
+              className="h-8.5 px-2.5 rounded-xl bg-surface-container text-on-surface border border-outline-variant/70 text-[11px] font-bold hover:bg-surface-container-high transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+            >
+              Cara Pasang
+            </button>
+            <button
+              type="button"
+              onClick={isInstalled ? () => setShowSuccessModal(true) : handleInstallPWA}
+              className="h-8.5 px-3.5 rounded-xl bg-primary-container text-white text-[11.5px] font-bold shadow-2xs hover:brightness-105 transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+            >
+              {isInstalled ? 'Status PWA' : 'Pasang'}
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={isInstalled ? () => setShowSuccessModal(true) : handleInstallPWA}
-          className="h-8.5 px-3.5 rounded-xl bg-primary-container text-white text-[11.5px] font-bold shrink-0 shadow-2xs hover:brightness-105 transition-all active:scale-95 whitespace-nowrap cursor-pointer"
-        >
-          {isInstalled ? 'Status PWA' : 'Pasang Aplikasi'}
-        </button>
       </div>
 
       {/* 2. Auto-Update Section */}
@@ -756,31 +782,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onDeactivated, o
               </button>
             </div>
 
-            <div className="space-y-2.5 mt-3 text-[11px] text-on-surface-variant">
-              <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container">
-                <p className="font-bold text-on-surface flex items-center gap-1.5 mb-1.5 text-[11.5px]">
-                  <span className="material-symbols-outlined text-[16px] text-emerald-600">phone_android</span>
-                  Pengguna Android (Google Chrome)
-                </p>
-                <ol className="list-decimal list-inside space-y-1 pl-1 text-[10.5px]">
-                  <li>Ketuk tombol menu titik tiga (<strong>⋮</strong>) di kanan atas browser.</li>
-                  <li>Pilih opsi <strong>"Tambahkan ke Layar Utama"</strong> atau <strong>"Install Aplikasi"</strong>.</li>
-                  <li>Ketuk <strong>"Install"</strong> pada jendela yang muncul.</li>
-                </ol>
-              </div>
-
-              <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container">
-                <p className="font-bold text-on-surface flex items-center gap-1.5 mb-1.5 text-[11.5px]">
-                  <span className="material-symbols-outlined text-[16px] text-blue-600">phone_iphone</span>
-                  Pengguna iPhone / iPad (Safari)
-                </p>
-                <ol className="list-decimal list-inside space-y-1 pl-1 text-[10.5px]">
-                  <li>Buka link ini di browser <strong>Safari</strong>.</li>
-                  <li>Ketuk tombol <strong>Bagikan (Share)</strong> ikon kotak berpanah ke atas di bawah layar.</li>
-                  <li>Gulir ke bawah dan pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>.</li>
-                  <li>Ketuk <strong>"Tambah"</strong> di pojok kanan atas.</li>
-                </ol>
-              </div>
+            <div className="mt-3">
+              <PwaInstallGuideSteps />
             </div>
 
             <button

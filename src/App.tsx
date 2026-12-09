@@ -11,12 +11,13 @@ import { BekalScreen } from './features/checklist/BekalScreen';
 import { SettingsScreen } from './features/settings/SettingsScreen';
 import { PwaInstallPromptModal } from './components/pwa/PwaInstallPromptModal';
 
-const APP_BUILD_ID = '2026.12.10-build39';
+const APP_BUILD_ID = '2026.12.10-build40';
 
 export function App() {
   const [isReady, setIsReady] = useState(false);
   const [currentTab, setCurrentTab] = useState<string>('beranda');
   const [openAddExpenseInBudget, setOpenAddExpenseInBudget] = useState(false);
+  const [openPwaGuideInSettings, setOpenPwaGuideInSettings] = useState(false);
 
   useEffect(() => {
     initAppearance();
@@ -118,6 +119,7 @@ export function App() {
 
   const handleNavigateTab = (tab: string) => {
     setOpenAddExpenseInBudget(false);
+    setOpenPwaGuideInSettings(false);
     setCurrentTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -151,6 +153,8 @@ export function App() {
       case 'settings':
         return (
           <SettingsScreen
+            initialOpenPwaGuide={openPwaGuideInSettings}
+            onConsumeInitialPwaGuide={() => setOpenPwaGuideInSettings(false)}
             onDeactivated={() => {
               // Reset local data reload
               window.location.reload();
@@ -177,7 +181,13 @@ export function App() {
       <BottomNav currentTab={currentTab} onTabChange={handleNavigateTab} />
 
       {/* Optional Auto-Show PWA Install Modal (only when not yet installed) */}
-      <PwaInstallPromptModal />
+      <PwaInstallPromptModal
+        onOpenSettingsGuide={() => {
+          setOpenPwaGuideInSettings(true);
+          setCurrentTab('settings');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
     </div>
   );
 }
