@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { db } from '../../database/dexie';
 import { deactivateDevice } from '../../services/activation.service';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
-import { PwaInstallGuideSteps } from '../../components/pwa/PwaInstallGuideSteps';
+import { PwaInstallGuideSteps, isIosDevice } from '../../components/pwa/PwaInstallGuideSteps';
 import {
   applyFontSize,
   applyTheme,
@@ -229,6 +229,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   // Check if PWA is already installed or running in standalone mode
+  const [isIos] = useState<boolean>(() => isIosDevice());
   const [isInstalled, setIsInstalled] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       return (
@@ -307,7 +308,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       }
 
       // 3. Mark update timestamp in localStorage
-      localStorage.setItem('tjr_last_build', '2026.12.10-build42');
+      localStorage.setItem('tjr_last_build', '2026.12.17-build43');
 
       setFeedback('Cache lama dibersihkan! Memuat versi terbaru...');
 
@@ -551,8 +552,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </div>
       </div>
 
-      {/* 1. PWA Installation Section (Aksi Langsung & Panduan Cara Pasang) */}
-      <div className="bg-surface-container-lowest rounded-xl p-3.5 shadow-2xs border border-surface-container space-y-2.5">
+      {/* 1. PWA Installation Section (Otomatis menyesuaikan Android vs iOS) */}
+      <div className="bg-surface-container-lowest rounded-xl p-3.5 shadow-2xs border border-surface-container">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -565,24 +566,48 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               )}
             </div>
             <span className="text-[10.5px] font-semibold text-on-surface-variant block mt-0.5">
-              {isInstalled ? 'Aplikasi sudah terpasang di layar HP' : 'Unduh langsung atau lihat panduan pasang'}
+              {isInstalled
+                ? 'Aplikasi sudah terpasang di layar HP'
+                : isIos
+                ? 'Pasang lewat menu Bagikan di Safari'
+                : 'Unduh langsung atau lihat panduan pasang'}
             </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowGuideModal(true)}
-              className="h-8.5 px-2.5 rounded-xl bg-surface-container text-on-surface border border-outline-variant/70 text-[11px] font-bold hover:bg-surface-container-high transition-all active:scale-95 whitespace-nowrap cursor-pointer"
-            >
-              Cara Pasang
-            </button>
-            <button
-              type="button"
-              onClick={isInstalled ? () => setShowSuccessModal(true) : handleInstallPWA}
-              className="h-8.5 px-3.5 rounded-xl bg-primary-container text-white text-[11.5px] font-bold shadow-2xs hover:brightness-105 transition-all active:scale-95 whitespace-nowrap cursor-pointer"
-            >
-              {isInstalled ? 'Status PWA' : 'Pasang'}
-            </button>
+            {isInstalled ? (
+              <button
+                type="button"
+                onClick={() => setShowSuccessModal(true)}
+                className="h-8.5 px-3.5 rounded-xl bg-primary-container text-white text-[11.5px] font-bold shadow-2xs hover:brightness-105 transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+              >
+                Status PWA
+              </button>
+            ) : isIos ? (
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(true)}
+                className="h-8.5 px-3.5 rounded-xl bg-primary-container text-white text-[11.5px] font-bold shadow-2xs hover:brightness-105 transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+              >
+                Cara Pasang
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setShowGuideModal(true)}
+                  className="h-8.5 px-2.5 rounded-xl bg-surface-container text-on-surface border border-outline-variant/70 text-[11px] font-bold hover:bg-surface-container-high transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+                >
+                  Panduan
+                </button>
+                <button
+                  type="button"
+                  onClick={handleInstallPWA}
+                  className="h-8.5 px-3.5 rounded-xl bg-primary-container text-white text-[11.5px] font-bold shadow-2xs hover:brightness-105 transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+                >
+                  Pasang
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -783,7 +808,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             </div>
 
             <div className="mt-3">
-              <PwaInstallGuideSteps />
+              <PwaInstallGuideSteps platform={isIos ? 'ios' : 'all'} />
             </div>
 
             <button

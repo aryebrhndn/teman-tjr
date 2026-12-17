@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { PwaInstallGuideSteps } from './PwaInstallGuideSteps';
+import { PwaInstallGuideSteps, isIosDevice } from './PwaInstallGuideSteps';
 
 const INSTALLED_KEY = 'jm_pwa_installed';
 const DISMISSED_SESSION_KEY = 'jm_pwa_prompt_dismissed';
@@ -22,29 +22,29 @@ export const PwaInstallPromptModal: React.FC<PwaInstallPromptModalProps> = ({
   onOpenSettingsGuide,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [showManualSteps, setShowManualSteps] = useState(false);
+  const [isIos, setIsIos] = useState(false);
+  const [showAndroidGuide, setShowAndroidGuide] = useState(false);
   const [promptNotice, setPromptNotice] = useState<string | null>(null);
   const [showInstalledSuccess, setShowInstalledSuccess] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    setIsIos(isIosDevice());
 
     const handleInstalled = () => {
       localStorage.setItem(INSTALLED_KEY, 'true');
       setIsOpen(false);
-      setShowManualSteps(false);
+      setShowAndroidGuide(false);
       setPromptNotice(null);
       (window as any).deferredPwaPrompt = null;
     };
 
     window.addEventListener('appinstalled', handleInstalled);
 
-    // Do NOT show if already installed or already dismissed in this browser session
     if (isPwaInstalled() || sessionStorage.getItem(DISMISSED_SESSION_KEY) === '1') {
       return () => window.removeEventListener('appinstalled', handleInstalled);
     }
 
-    // Show smoothly right after Beranda renders so user gets immediate optional install prompt
     const timer = window.setTimeout(() => {
       if (!isPwaInstalled() && sessionStorage.getItem(DISMISSED_SESSION_KEY) !== '1') {
         setIsOpen(true);
@@ -60,14 +60,13 @@ export const PwaInstallPromptModal: React.FC<PwaInstallPromptModalProps> = ({
   const handleDismiss = () => {
     sessionStorage.setItem(DISMISSED_SESSION_KEY, '1');
     setIsOpen(false);
-    setShowManualSteps(false);
+    setShowAndroidGuide(false);
     setPromptNotice(null);
   };
 
   const handleDirectInstall = async () => {
     const promptEvent = (window as any).deferredPwaPrompt;
     if (promptEvent) {
-      // Close custom modal first so it never stacks behind the browser's OS install confirmation
       setIsOpen(false);
       try {
         promptEvent.prompt();
@@ -82,19 +81,19 @@ export const PwaInstallPromptModal: React.FC<PwaInstallPromptModalProps> = ({
         return;
       } catch {
         setIsOpen(true);
-        setPromptNotice('Browser tidak memunculkan dialog otomatis. Ikuti panduan singkat di bawah ini:');
-        setShowManualSteps(true);
+        setPromptNotice('Silakan pasang manual lewat menu browser:');
+        setShowAndroidGuide(true);
         return;
       }
     }
-    setPromptNotice('Pasang otomatis belum tersedia di browser ini. Silakan ikuti panduan di bawah:');
-    setShowManualSteps(true);
+    setPromptNotice('Pasang otomatis belum tersedia di browser ini. Ikuti langkah singkat berikut:');
+    setShowAndroidGuide(true);
   };
 
   const handleOpenSettingsGuide = () => {
     sessionStorage.setItem(DISMISSED_SESSION_KEY, '1');
     setIsOpen(false);
-    setShowManualSteps(false);
+    setShowAndroidGuide(false);
     setPromptNotice(null);
     onOpenSettingsGuide?.();
   };
@@ -118,7 +117,7 @@ export const PwaInstallPromptModal: React.FC<PwaInstallPromptModalProps> = ({
             Aplikasi Berhasil Dipasang
           </h3>
           <p className="text-[12px] text-on-surface-variant mt-1.5 leading-relaxed">
-            <strong>Jepang Mandiri</strong> kini tersedia langsung di layar utama HP Anda dan siap diakses bahkan saat offline.
+            <strong>Jepang Mandiri</strong> kini tersedia di layar utama HP Anda dan siap dipakai kapan saja, termasuk saat offline.
           </p>
           <button
             type="button"
@@ -157,77 +156,88 @@ export const PwaInstallPromptModal: React.FC<PwaInstallPromptModalProps> = ({
         </h3>
 
         <p className="mt-1.5 text-[12px] text-on-surface-variant leading-relaxed">
-          Akses lebih cepat dari layar utama HP dan tetap lancar dipakai offline saat di Jepang.
+          {isIos
+            ? 'Pasang langsung ke Layar Utama iPhone lewat Safari agar bisa diakses cepat & offline.'
+            : 'Akses cepat dari layar utama HP dan tetap lancar dipakai offline di Jepang.'}
         </p>
 
-        {/* Two clear sections: Aksi Langsung & Panduan */}
-        <div className="w-full mt-4 space-y-2.5 text-left">
-          {/* 1. Aksi Langsung */}
-          <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container flex items-center justify-between gap-2.5">
-            <div className="min-w-0 flex-1">
-              <p className="text-[11.5px] font-bold text-on-surface leading-tight">Aksi Langsung</p>
-              <p className="text-[10.5px] text-on-surface-variant mt-0.5 leading-snug">
-                Pasang otomatis ke layar utama
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleDirectInstall}
-              className="h-8.5 px-3.5 rounded-xl bg-primary-container text-white text-[11.5px] font-bold shadow-2xs hover:brightness-105 active:scale-95 transition-all shrink-0 whitespace-nowrap cursor-pointer"
-            >
-              Pasang
-            </button>
-          </div>
-
-          {/* 2. Panduan */}
-          <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container flex items-center justify-between gap-2.5">
-            <div className="min-w-0 flex-1">
-              <p className="text-[11.5px] font-bold text-on-surface leading-tight">Panduan</p>
-              <p className="text-[10.5px] text-on-surface-variant mt-0.5 leading-snug">
-                Cara pasang di HP / lewat Pengaturan
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setPromptNotice(null);
-                setShowManualSteps((prev) => !prev);
-              }}
-              className="h-8.5 px-3 rounded-xl bg-surface-container-lowest text-on-surface border border-outline-variant text-[11.5px] font-bold hover:bg-surface-container active:scale-95 transition-all shrink-0 whitespace-nowrap cursor-pointer"
-            >
-              {showManualSteps ? 'Tutup Cara' : 'Cara Pasang'}
-            </button>
-          </div>
-        </div>
-
-        {promptNotice && (
-          <p className="w-full mt-2.5 text-[11px] font-medium text-primary text-left leading-snug">
-            {promptNotice}
-          </p>
-        )}
-
-        {showManualSteps && (
-          <div className="w-full mt-2.5 space-y-2">
-            <PwaInstallGuideSteps />
-            {onOpenSettingsGuide && (
+        {/* iOS: Automatically show concise Safari install guide (Apple does not support 1-click web install) */}
+        {isIos ? (
+          <div className="w-full mt-4 space-y-3">
+            <PwaInstallGuideSteps platform="ios" />
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
-                onClick={handleOpenSettingsGuide}
-                className="w-full h-8.5 rounded-xl bg-surface-container text-primary text-[11.5px] font-bold hover:bg-surface-container-high transition-colors cursor-pointer"
+                onClick={handleDismiss}
+                className="w-full h-9.5 rounded-xl bg-primary-container text-white text-[12px] font-bold shadow-2xs hover:brightness-105 active:scale-98 transition-all cursor-pointer"
               >
-                Buka Panduan di Pengaturan →
+                Mengerti
               </button>
+              {onOpenSettingsGuide && (
+                <button
+                  type="button"
+                  onClick={handleOpenSettingsGuide}
+                  className="text-[11.5px] font-semibold text-primary hover:underline cursor-pointer py-0.5"
+                >
+                  Lihat lagi di Pengaturan →
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          /* Android / Desktop: Direct Install button + optional clean Panduan toggle */
+          <div className="w-full mt-4 space-y-3">
+            {promptNotice && (
+              <p className="text-[11px] font-medium text-primary text-left leading-snug">
+                {promptNotice}
+              </p>
             )}
+
+            {showAndroidGuide && <PwaInstallGuideSteps platform="android" />}
+
+            <div className="flex gap-2 w-full">
+              <button
+                type="button"
+                onClick={handleDismiss}
+                className="flex-1 h-9.5 rounded-xl bg-surface-container text-on-surface text-[12px] font-bold hover:bg-surface-container-high transition-colors active:scale-98 cursor-pointer"
+              >
+                Nanti Saja
+              </button>
+              <button
+                type="button"
+                onClick={handleDirectInstall}
+                className="flex-1 h-9.5 rounded-xl bg-primary-container text-white text-[12px] font-bold shadow-2xs hover:brightness-105 transition-all active:scale-98 cursor-pointer"
+              >
+                Pasang
+              </button>
+            </div>
+
+            <div className="flex items-center justify-center gap-3 text-[11.5px]">
+              <button
+                type="button"
+                onClick={() => {
+                  setPromptNotice(null);
+                  setShowAndroidGuide((prev) => !prev);
+                }}
+                className="font-semibold text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
+              >
+                {showAndroidGuide ? 'Sembunyikan panduan' : 'Panduan cara pasang'}
+              </button>
+              {onOpenSettingsGuide && (
+                <>
+                  <span className="text-outline-variant">·</span>
+                  <button
+                    type="button"
+                    onClick={handleOpenSettingsGuide}
+                    className="font-semibold text-primary hover:underline cursor-pointer"
+                  >
+                    Pengaturan
+                  </button>
+                </>
+              )}
+            </div>
           </div>
         )}
-
-        <button
-          type="button"
-          onClick={handleDismiss}
-          className="w-full mt-4 h-9.5 rounded-xl bg-surface-container text-on-surface text-[12px] font-bold hover:bg-surface-container-high transition-colors active:scale-98 cursor-pointer shrink-0"
-        >
-          Nanti Saja
-        </button>
       </div>
     </div>
   );
